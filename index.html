@@ -1,4 +1,6 @@
-<html lang="zh-CN"><head>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FluxDown</title>
@@ -60,12 +62,33 @@
             gap: 24px;
         }
 
+        /* ===== Loading 文字弹跳 ===== */
         .loader-text {
             color: #7E8D98;
             font-size: 1.2rem;
             font-weight: 350;
             letter-spacing: 6px;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            gap: 2px;
+        }
+
+        .loader-text span {
+            display: inline-block;
+            animation: loaderBounce 1.2s ease-in-out infinite;
+        }
+
+        .loader-text span:nth-child(1) { animation-delay: 0.0s; }
+        .loader-text span:nth-child(2) { animation-delay: 0.08s; }
+        .loader-text span:nth-child(3) { animation-delay: 0.16s; }
+        .loader-text span:nth-child(4) { animation-delay: 0.24s; }
+        .loader-text span:nth-child(5) { animation-delay: 0.32s; }
+        .loader-text span:nth-child(6) { animation-delay: 0.40s; }
+        .loader-text span:nth-child(7) { animation-delay: 0.48s; }
+
+        @keyframes loaderBounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-12px); }
         }
 
         .loader-dots {
@@ -94,12 +117,10 @@
             40% { transform: scale(1); opacity: 1; }
         }
 
-        /* ===== 内容滑入 ===== */
-        @keyframes slideIn {
-            from { transform: translateY(40px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
+        /* ============================================ */
+        /* ===== 主界面动态加载动画 ===== */
 
+        /* 整体容器 - 淡入 */
         .download-card {
             width: 100%;
             height: 100%;
@@ -108,12 +129,79 @@
             border-radius: 0;
             padding: 3.5rem 4rem;
             box-shadow: none;
-            animation: slideIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
             opacity: 0;
-            animation-delay: 0.1s;
             display: flex;
             flex-direction: column;
+            transition: opacity 0.6s ease;
         }
+
+        .download-card.visible {
+            opacity: 1;
+        }
+
+        /* 各元素初始状态 - 隐藏+位移 */
+        .header,
+        .intro,
+        .download-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 各元素显示状态 */
+        .download-card.visible .header {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.1s;
+        }
+
+        .download-card.visible .intro {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.25s;
+        }
+
+        .download-card.visible .download-item:nth-child(1) {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.4s;
+        }
+
+        .download-card.visible .download-item:nth-child(2) {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.55s;
+        }
+
+        .download-card.visible .download-item:nth-child(3) {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.7s;
+        }
+
+        .download-card.visible .footer-note {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.85s;
+        }
+
+        /* footer 也加入动画 */
+        .footer-note {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8ee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* ============================================ */
 
         .header {
             margin-bottom: 2rem;
@@ -131,6 +219,11 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 0.5rem 1rem;
+        }
+
+        .app-name .static-text {
+            display: inline-block;
+            color: #7E8D98;
         }
 
         .app-name .badge {
@@ -363,16 +456,6 @@
             background: #cdd6e2;
         }
 
-        .footer-note {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #e2e8ee;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
         .icp-link {
             font-size: 0.8rem;
             text-decoration: none;
@@ -400,31 +483,9 @@
             animation: gradientFlow 1.5s linear infinite;
         }
 
-        @keyframes bounceChar {
-            0%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-30px); }
-            50% { transform: translateY(-15px); }
-        }
-
-        .bounce-text span {
-            display: inline-block;
-            animation: bounceChar 2s ease infinite;
-            color: #7E8D98;
-        }
-
-        .bounce-text span:nth-child(1) { animation-delay: 0.0s; }
-        .bounce-text span:nth-child(2) { animation-delay: 0.08s; }
-        .bounce-text span:nth-child(3) { animation-delay: 0.16s; }
-        .bounce-text span:nth-child(4) { animation-delay: 0.24s; }
-        .bounce-text span:nth-child(5) { animation-delay: 0.32s; }
-        .bounce-text span:nth-child(6) { animation-delay: 0.40s; }
-        .bounce-text span:nth-child(7) { animation-delay: 0.48s; }
-        .bounce-text span:nth-child(8) { animation-delay: 0.56s; }
-
         /* ============================================ */
         /* ===== 响应式设计 ===== */
 
-        /* 平板：2列 */
         @media (max-width: 992px) {
             .download-card {
                 padding: 2rem 2.5rem;
@@ -450,7 +511,6 @@
             }
         }
 
-        /* 手机：1列 */
         @media (max-width: 640px) {
             .download-card {
                 padding: 1rem 1rem;
@@ -557,7 +617,6 @@
             }
         }
 
-        /* 极小手机 */
         @media (max-width: 380px) {
             .download-card {
                 padding: 0.6rem 0.6rem;
@@ -590,9 +649,11 @@
 </head>
 <body>
 
-<div class="transition-overlay fade-out hidden" id="transitionOverlay">
+<div class="transition-overlay" id="transitionOverlay">
     <div class="loader-wrapper">
-        <div class="loader-text">Loading</div>
+        <div class="loader-text">
+            <span>L</span><span>o</span><span>a</span><span>d</span><span>i</span><span>n</span><span>g</span>
+        </div>
         <div class="loader-dots">
             <span></span>
             <span></span>
@@ -606,9 +667,7 @@
 
     <div class="header">
         <div class="app-name">
-            <span class="bounce-text">
-                <span>F</span><span>l</span><span>u</span><span>x</span><span>D</span><span>o</span><span>w</span><span>n</span>
-            </span>
+            <span class="static-text">FluxDown</span>
             <span class="badge">白菜下载站</span>
         </div>
         <div class="tagline">
@@ -629,7 +688,7 @@
             <div class="os-label">
                 <span class="os-name">
                     Windows
-                    <span class="recommend-tag show" id="tagWindows">推荐下载</span>
+                    <span class="recommend-tag" id="tagWindows">推荐下载</span>
                 </span>
                 <span class="os-version">x64</span>
             </div>
@@ -720,15 +779,20 @@
         }
     })();
 
-    // ===== 加载遮罩 =====
+    // ===== 加载流程 =====
     window.addEventListener('load', function() {
         const overlay = document.getElementById('transitionOverlay');
+        const mainContent = document.getElementById('mainContent');
+
+        // 1. 遮罩显示 1.8s 后淡出
         setTimeout(function() {
             overlay.classList.add('fade-out');
             setTimeout(function() {
                 overlay.classList.add('hidden');
+                // 2. 遮罩完全隐藏后，主界面开始动态加载
+                mainContent.classList.add('visible');
             }, 700);
-        }, 1000);
+        }, 1500);
     });
 </script>
 
