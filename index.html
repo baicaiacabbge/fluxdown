@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FluxDown · 白菜下载站</title>
+    <title>FluxDown</title>
      <link rel="icon" href="logo.png" type="image/svg+xml">
     <style>
         * {
@@ -21,8 +21,80 @@
             min-height: 100vh;
             margin: 0;
             padding: 2rem 1.5rem;
-            color: #1e2a3a;
+            color: #7E8D98;
             line-height: 1.6;
+        }
+
+        /* ===== 极简加载遮罩 ===== */
+        .transition-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.7s ease;
+            pointer-events: none;
+        }
+
+        .transition-overlay.fade-out {
+            opacity: 0;
+        }
+
+        .transition-overlay.hidden {
+            display: none;
+        }
+
+        .loader-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .loader-text {
+            color: #7E8D98;
+            font-size: 1.2rem;
+            font-weight: 350;
+            letter-spacing: 6px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .loader-dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .loader-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #b8c6d4;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+        .loader-dots span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .loader-dots span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ===== 内容滑入 ===== */
+        @keyframes slideIn {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         .download-card {
@@ -32,12 +104,19 @@
             border-radius: 2rem;
             padding: 3rem 2.8rem;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+            animation-delay: 0.1s;
         }
 
         @media (max-width: 640px) {
             .download-card {
                 padding: 1.8rem 1.2rem;
                 border-radius: 1.5rem;
+            }
+            .loader-text {
+                font-size: 1rem;
+                letter-spacing: 4px;
             }
         }
 
@@ -51,7 +130,7 @@
             font-size: 2.6rem;
             font-weight: 600;
             letter-spacing: -0.02em;
-            color: #111827;
+            color: #7E8D98;
             display: flex;
             align-items: center;
             flex-wrap: wrap;
@@ -64,14 +143,14 @@
             border-radius: 40px;
             font-size: 0.9rem;
             font-weight: 450;
-            color: #3d4f62;
+            color: #7E8D98;
             letter-spacing: 0.02em;
         }
 
         .tagline {
             margin-top: 0.4rem;
             font-size: 1.05rem;
-            color: #4a5b6e;
+            color: #7E8D98;
             font-weight: 350;
         }
 
@@ -85,17 +164,19 @@
         }
 
         .intro {
-            background: #f8fafc;
-            padding: 1.6rem 2rem;
-            border-radius: 1.2rem;
+            background: transparent;
+            padding: 0;
             margin-bottom: 2.8rem;
-            border-left: 4px solid #9aa9b9;
-            color: #1f2c3c;
+            border: none;
+            box-shadow: none;
         }
 
         .intro p {
-            margin-bottom: 0.5rem;
-            font-size: 0.98rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            color: #7E8D98;
+            line-height: 1.8;
+            padding: 0;
         }
 
         .intro p:last-child {
@@ -104,30 +185,7 @@
 
         .intro strong {
             font-weight: 600;
-            color: #0f1a26;
-        }
-
-        .feature-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem 2rem;
-            margin-top: 0.6rem;
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .feature-list li {
-            font-size: 0.9rem;
-            color: #2f4053;
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        .feature-list li::before {
-            content: "—";
-            color: #8a9aa8;
-            font-weight: 300;
+            color: #5a6a75;
         }
 
         .download-grid {
@@ -155,14 +213,61 @@
             border-radius: 1.2rem;
             padding: 1.4rem 1.6rem 1.6rem;
             border: 1px solid #e2e8ee;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
             display: flex;
             flex-direction: column;
+            position: relative;
+            overflow: hidden;
         }
 
         .download-item:hover {
-            border-color: #b8c6d4;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+            transform: translateY(-8px) scale(1.02);
+            border-color: #7E8D98;
+            box-shadow: 0 20px 40px -12px rgba(126, 141, 152, 0.25);
+            background: #fafcfd;
+        }
+
+        .download-item:hover .os-name {
+            color: #5a6a75;
+        }
+
+        .download-item:hover .download-btn {
+            background: #dce3ec;
+            border-color: #b0bcc8;
+        }
+
+        .download-item::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(126, 141, 152, 0.06), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+        }
+
+        .download-item:hover::before {
+            opacity: 1;
+        }
+
+        .download-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #7E8D98, transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .download-item:hover::after {
+            opacity: 0.6;
         }
 
         .os-label {
@@ -171,27 +276,62 @@
             justify-content: space-between;
             flex-wrap: wrap;
             margin-bottom: 0.1rem;
+            position: relative;
         }
 
         .os-name {
             font-weight: 550;
             font-size: 1.1rem;
             letter-spacing: -0.01em;
-            color: #1e2a3a;
+            color: #7E8D98;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .os-version {
             font-size: 0.75rem;
             font-weight: 400;
-            color: #6d7f91;
+            color: #7E8D98;
             background: #edf2f7;
             padding: 0.1rem 0.7rem;
             border-radius: 30px;
+            transition: background 0.3s ease;
+        }
+
+        .download-item:hover .os-version {
+            background: #dce3ec;
+        }
+
+        /* ===== 推荐标签 - 淡色柔和版 ===== */
+        .recommend-tag {
+            display: none;
+            background: #e8edf4;
+            color: #6a7a88;
+            font-size: 0.55rem;
+            font-weight: 450;
+            padding: 0.05rem 0.6rem;
+            border-radius: 30px;
+            letter-spacing: 0.3px;
+            animation: tagPulse 2.5s ease-in-out infinite;
+            flex-shrink: 0;
+            border: 1px solid #d5dde6;
+        }
+
+        .recommend-tag.show {
+            display: inline-block;
+        }
+
+        @keyframes tagPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
 
         .file-meta {
             font-size: 0.8rem;
-            color: #5d6f82;
+            color: #7E8D98;
             margin: 0.2rem 0 1rem 0;
             font-weight: 380;
             letter-spacing: 0.01em;
@@ -203,24 +343,28 @@
             border-radius: 30px;
             font-size: 0.7rem;
             font-weight: 400;
-            color: #4d5f72;
+            color: #7E8D98;
             margin-left: 0.3rem;
+            transition: background 0.3s ease;
+        }
+
+        .download-item:hover .size-badge {
+            background: #dce3ec;
         }
 
         .download-btn {
             background: #eef2f6;
-            border: none;
+            border: 1px solid transparent;
             border-radius: 60px;
             padding: 0.7rem 1.6rem;
             font-size: 0.95rem;
             font-weight: 470;
-            color: #1c2a3a;
+            color: #7E8D98;
             text-decoration: none;
             text-align: center;
-            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+            transition: all 0.3s ease;
             margin-top: auto;
             align-self: flex-start;
-            border: 1px solid transparent;
             cursor: pointer;
             display: inline-block;
             min-width: 110px;
@@ -229,16 +373,16 @@
 
         .download-btn:hover {
             background: #dce3ec;
-            color: #0a141f;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            color: #5a6a75;
+            box-shadow: 0 4px 12px rgba(126, 141, 152, 0.15);
+            transform: scale(1.04);
         }
 
         .download-btn:active {
-            transform: scale(0.96);
+            transform: scale(0.94);
             background: #cdd6e2;
         }
 
-        /* ===== 底部备案 - 朴素版 ===== */
         .footer-note {
             margin-top: 2.8rem;
             padding-top: 1.2rem;
@@ -251,7 +395,7 @@
 
         .footer-note .footer-main {
             font-size: 0.8rem;
-            color: #6d7f91;
+            color: #7E8D98;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
@@ -261,15 +405,29 @@
 
         .icp-link {
             font-size: 0.8rem;
-            color: #6d7f91;
             text-decoration: none;
             border-bottom: 1px solid #d5dde6;
             padding-bottom: 1px;
         }
 
         .icp-link:hover {
-            color: #3d4f62;
             border-bottom-color: #8a9aa8;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        .gradient-text {
+            font-size: 0.8rem;
+            font-weight: 450;
+            background: linear-gradient(90deg, #8c00ff, #8b5cf6, #ec4899, #8c00ff);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientFlow 1.5s linear infinite;
         }
 
         @media (max-width: 480px) {
@@ -286,17 +444,56 @@
                 align-items: center;
                 gap: 0.4rem;
             }
+            .recommend-tag {
+                font-size: 0.5rem;
+                padding: 0.05rem 0.5rem;
+            }
         }
+
+        @keyframes bounceChar {
+            0%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-30px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .bounce-text span {
+            display: inline-block;
+            animation: bounceChar 2s ease infinite;
+            color: #7E8D98;
+        }
+
+        .bounce-text span:nth-child(1) { animation-delay: 0.0s; }
+        .bounce-text span:nth-child(2) { animation-delay: 0.08s; }
+        .bounce-text span:nth-child(3) { animation-delay: 0.16s; }
+        .bounce-text span:nth-child(4) { animation-delay: 0.24s; }
+        .bounce-text span:nth-child(5) { animation-delay: 0.32s; }
+        .bounce-text span:nth-child(6) { animation-delay: 0.40s; }
+        .bounce-text span:nth-child(7) { animation-delay: 0.48s; }
+        .bounce-text span:nth-child(8) { animation-delay: 0.56s; }
     </style>
 </head>
 <body>
 
-<div class="download-card">
+<div class="transition-overlay" id="transitionOverlay">
+    <div class="loader-wrapper">
+        <div class="loader-text">Loading</div>
+        <div class="loader-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 主内容 ===== -->
+<div class="download-card" id="mainContent">
 
     <div class="header">
         <div class="app-name">
-            FluxDown
-            <span class="badge">白菜下载站(采用gh-proxy.com代理)</span>
+            <span class="bounce-text">
+                <span>F</span><span>l</span><span>u</span><span>x</span><span>D</span><span>o</span><span>w</span><span>n</span>
+            </span>
+            <span class="badge">白菜下载站</span>
         </div>
         <div class="tagline">
             跨平台下载工具
@@ -311,9 +508,13 @@
 
     <div class="download-grid">
 
-        <div class="download-item">
+        <!-- Windows -->
+        <div class="download-item" data-os="windows">
             <div class="os-label">
-                <span class="os-name">Windows</span>
+                <span class="os-name">
+                    Windows
+                    <span class="recommend-tag" id="tagWindows">推荐下载</span>
+                </span>
                 <span class="os-version">x64</span>
             </div>
             <div class="file-meta">
@@ -323,9 +524,13 @@
             <a href="https://gh-proxy.com/https://github.com/baicaiacabbge/fluxdown/releases/download/1.00/FluxDown-0.4.7-windows-x64-setup.exe" class="download-btn" download>下载</a>
         </div>
 
-        <div class="download-item">
+        <!-- Android -->
+        <div class="download-item" data-os="android">
             <div class="os-label">
-                <span class="os-name">Android</span>
+                <span class="os-name">
+                    Android
+                    <span class="recommend-tag" id="tagAndroid">推荐下载</span>
+                </span>
                 <span class="os-version">APK</span>
             </div>
             <div class="file-meta">
@@ -335,9 +540,13 @@
             <a href="https://gh-proxy.com/https://github.com/baicaiacabbge/fluxdown/releases/download/1.00/FluxDown-0.4.7-android-arm64-v8a.apk" class="download-btn" download>下载</a>
         </div>
 
-        <div class="download-item">
+        <!-- macOS -->
+        <div class="download-item" data-os="macos">
             <div class="os-label">
-                <span class="os-name">macOS</span>
+                <span class="os-name">
+                    macOS
+                    <span class="recommend-tag" id="tagMacos">推荐下载</span>
+                </span>
                 <span class="os-version">Apple Silicon</span>
             </div>
             <div class="file-meta">
@@ -350,13 +559,64 @@
 
     <div class="footer-note">
         <div class="footer-main">
-            <span>GitHub Releases 分发</span>
-            <span>白菜</span>
         </div>
-        <a href="https://icp.gov.moe/?keyword=20260165" target="_blank" class="icp-link">萌ICP备20260165号</a>
+        <a href="https://icp.gov.moe/?keyword=20260165" target="_blank" class="icp-link">
+            <span class="gradient-text">萌ICP备20260165号</span>
+        </a>
     </div>
 
 </div>
+
+<script>
+    // ===== 设备检测 + 推荐标签 =====
+    (function() {
+        const ua = navigator.userAgent.toLowerCase();
+        let detectedOs = '';
+
+        if (ua.indexOf('windows') !== -1) {
+            detectedOs = 'windows';
+        } else if (ua.indexOf('android') !== -1) {
+            detectedOs = 'android';
+        } else if (ua.indexOf('mac') !== -1 || ua.indexOf('iphone') !== -1 || ua.indexOf('ipad') !== -1) {
+            detectedOs = 'macos';
+        } else if (ua.indexOf('linux') !== -1) {
+            detectedOs = 'windows';
+        }
+
+        if (detectedOs) {
+            const tagMap = {
+                'windows': 'tagWindows',
+                'android': 'tagAndroid',
+                'macos': 'tagMacos'
+            };
+            const tagId = tagMap[detectedOs];
+            if (tagId) {
+                const tag = document.getElementById(tagId);
+                if (tag) {
+                    tag.classList.add('show');
+                }
+            }
+        }
+
+        if (!detectedOs) {
+            const tag = document.getElementById('tagWindows');
+            if (tag) {
+                tag.classList.add('show');
+            }
+        }
+    })();
+
+    // ===== 加载遮罩 =====
+    window.addEventListener('load', function() {
+        const overlay = document.getElementById('transitionOverlay');
+        setTimeout(function() {
+            overlay.classList.add('fade-out');
+            setTimeout(function() {
+                overlay.classList.add('hidden');
+            }, 700);
+        }, 1000);
+    });
+</script>
 
 </body>
 </html>
